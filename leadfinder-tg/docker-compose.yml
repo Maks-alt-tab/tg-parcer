@@ -1,0 +1,33 @@
+services:
+  leadfinder:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /app/data
+    volumes:
+      - lf_data:/app/data
+    # Порт наружу открывать необязательно: Caddy на том же сервере проксирует
+    # https://ваш-домен → http://leadfinder:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  # Caddy сам получает и продлевает HTTPS-сертификат (Let's Encrypt).
+  # Замените DOMAIN и почту в Caddyfile (см. README, шаг «Домен и HTTPS»).
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - leadfinder
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  lf_data:
+  caddy_data:
+  caddy_config:

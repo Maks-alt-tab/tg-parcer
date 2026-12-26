@@ -1,0 +1,4 @@
+leadfinder.example.com {
+	encode zstd gzip
+	reverse_proxy leadfinder:8080
+}
